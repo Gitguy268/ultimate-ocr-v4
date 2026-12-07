@@ -1,0 +1,51 @@
+Xiaomi-OCR-0-Mirage (MLX / GGUF / BF16 packaging of Xiaomi-OCR-0 and the Mirage sidecar script)
+Released under the Apache License 2.0 (see LICENSE).
+
+This work contains or is derived from:
+
+* Xiaomi-OCR-0 — https://huggingface.co/xiaomi-research/Xiaomi-OCR-0
+  (revision bbd8cf8), Apache License 2.0. The model weights in these repositories
+  are Xiaomi-OCR-0's weights, unchanged (BF16 repo) or re-quantized (MLX, GGUF).
+  Xiaomi-OCR-0 is itself built on Qwen3.5-0.8B (Apache License 2.0).
+
+* Mirage — https://huggingface.co/Cactus-Compute/mirage, Apache License 2.0.
+  Mirage weights are NOT included; mirage_ocr.py downloads them from that repository.
+  It runs through the cactus-compute Python package (Apache License 2.0), which sends
+  anonymous usage counts unless CACTUS_TELEMETRY=0 (mirage_ocr.py sets this).
+
+Data used for calibration and evaluation (not redistributed here):
+* CORD v2 (naver-clova-ix/cord-v2) — CC BY 4.0. Train split for calibration, test split for eval.
+* DocVQA (train images, calibration only), TextVQA (train images, calibration only),
+  OCRBench (eval only) and OmniDocBench (eval only) — used under their own terms;
+  no images, questions or answers from them are included in these repositories.
+
+Tools: MLX and mlx-vlm (MIT), llama.cpp (MIT), Hugging Face transformers (Apache 2.0).
+
+Ultimate-ocr-v3 additions:
+* Ultimate-OCR-v2 — https://huggingface.co/Lucasgitguy-co/Ultimate-OCR-v2 (revision 9b95402), Apache License 2.0.
+  Its weights are the starting point; they are Xiaomi-OCR-0 fine-tuned on FUNSD.
+* PaddleOCR-VL-1.8 — https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8 (revision ca6cbfe), Apache License 2.0.
+  Used as the labelling teacher only; none of its weights are included.
+* FUNSD (nielsr/funsd) — Jaume, Ekenel and Thiran (2019), used for training and evaluation, not redistributed.
+
+Ultimate-OCR-4 and Ultimate-OCR-4-Autocorrect additions:
+* Ultimate-OCR-v3 — https://huggingface.co/Lucasgitguy-co/Ultimate-OCR-v3 (revision bd07af3), Apache License 2.0.
+  Its weights are the starting point of Ultimate-OCR-4; Ultimate-OCR-4-Autocorrect starts from Ultimate-OCR-4.
+* Qwen3.5-9B — https://huggingface.co/Qwen/Qwen3.5-9B (revision c202236), Apache License 2.0.
+  Used only to write the corrected training and test targets for Ultimate-OCR-4-Autocorrect; none of its weights are included.
+* TrOCR-large-handwritten — https://huggingface.co/microsoft/trocr-large-handwritten (revision e68501f), MIT
+  (microsoft/unilm). GLM-OCR — https://huggingface.co/zai-org/GLM-OCR (revision 2e85a62), MIT.
+  Both are evaluation baselines only; none of their weights or outputs are used for training.
+
+Data used for training and evaluation. No images are included. predictions.json and references.json contain
+the GNHK and FUNSD test transcriptions next to the model outputs (as Ultimate-ocr-v3 did for FUNSD); IAM rows
+are left out of every published file because of the IAM terms:
+* IAM Handwriting Database, via Teklia/IAM-line (revision fbdad97) and vklinhhh/iam_paragraph (revision ac68986).
+  U. Marti and H. Bunke, "The IAM-database: an English sentence database for offline handwriting recognition",
+  IJDAR 5 (2002) 39-46. The FKI (University of Bern / HEIA-FR) terms allow non-commercial research use only;
+  the Teklia mirror's MIT tag covers the repackaging, not the data.
+* GNHK (GoodNotes Handwriting Kollection), via radhakrishnadeshpande/gnhk-pagelevel (revision 0189a76),
+  CC BY 4.0. A. W. C. Lee, J. Chung and M. Lee, "GNHK: A Dataset for English Handwriting in the Wild", ICDAR 2021.
+  Changes: pages rotated by their EXIF tag and cropped into lines and blocks of 2-4 lines; lines containing
+  printed, unreadable, crossed-out or maths words were left out.
+* FUNSD (nielsr/funsd), as for Ultimate-ocr-v3.
