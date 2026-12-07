@@ -28,7 +28,7 @@ Two data problems were found and fixed before training. IAM transcripts put spac
 
 Ultimate-OCR-4 trained further to return corrected text: 1,329 GNHK blocks of 2 to 4 handwritten lines (seen twice, because they carry real misspellings), 980 IAM paragraphs, and 1,212 FUNSD fields with unchanged labels, so form fields, dates and codes come back as written. The targets are [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) rewrites of the human transcripts with one fixed prompt (fix spelling, grammar and punctuation, smooth clumsy sentences, keep meaning, order, names, numbers and codes). `keeps_facts()` rejects a rewrite that changes a number, drops a capitalised word from the middle of a line, or changes length too much. Rejected texts fall back to a spelling-only pass, then to the transcript itself.
 
-Test set: 200 GNHK test blocks and 150 IAM paragraphs by writers not seen in training. Each reference is the corrected transcript, and the baseline is the cascade, Ultimate-OCR-4 followed by the same Qwen3.5-9B:
+Test set: 200 blocks from the GNHK test pages and 150 IAM paragraphs that contain IAM-line test lines; no paragraph with a test or validation line was used for training. Each reference is the corrected transcript, and the baseline is the cascade, Ultimate-OCR-4 followed by the same Qwen3.5-9B:
 
 | System | chrF vs corrected reference | Number mismatch |
 |---|---:|---:|
@@ -52,7 +52,7 @@ You need a [Modal](https://modal.com) account and the `modal` CLI.
 
 `<key>` is a hash of the source files. If you edit them between the second and third command, pass `--run-key <key>` so Autocorrect finds the Ultimate-OCR-4 it builds on. Every stage resumes from the Modal volume `ultimate-ocr-v4` after a disconnect, and downloads are checked against SHA-256.
 
-The FUNSD replay reads `v3-teacher.json`, the PaddleOCR-VL-1.8 transcriptions from v3's run (`teacher.json` on v3's Modal volume, or rerun v3's training). It is not in this repo because it contains FUNSD annotations. `python training.py` runs the self-test of the data helpers.
+The FUNSD replay reads `v3-teacher.json`, the PaddleOCR-VL-1.8 transcriptions of the FUNSD training fields from v3's run. It is not in this repo because it contains FUNSD annotations, and `modal_train.py` needs it, so a fresh clone stops before `--smoke` until you make it: run [ultimate-ocr-v3](https://github.com/Gitguy268/ultimate-ocr-v3)'s training, which writes `runs/<key>/teacher.json` to its Modal volume `ultimate-ocr-v3`, then `modal volume get ultimate-ocr-v3 runs/<key>/teacher.json v3-teacher.json`. `python training.py` runs the self-test of the data helpers.
 
 `build/` has the scripts that made the published GGUF, MLX and OpenVINO versions (`build-formats.sh`), scored the OpenVINO builds (`ov_eval.py`), and staged the uploads with IAM rows removed (`stage.py`). `build-formats.sh` expects a [llama.cpp](https://github.com/ggml-org/llama.cpp) and an [lvw-calibrate](https://github.com/Gitguy268/lvw-calibrate) checkout in `$R`, and Python environments in `$P` and `$OV`; the comments at its top say what each needs.
 
